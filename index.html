@@ -225,6 +225,17 @@ footer .sosmed-link{margin-top:16px}
 .desa h3{margin:10px 0 4px;font-size:1.04rem;line-height:1.32;font-weight:800;letter-spacing:-.01em}
 .desa p{margin:0;color:var(--muted);font-size:.87rem}
 .desa .pusat{color:var(--red);font-weight:800}
+.desa .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;margin:10px 0 4px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.desa .toggle h3{margin:0}
+.desa .chev{flex:0 0 auto;width:22px;height:22px;color:var(--sea);transition:transform .2s}
+.desa.open .chev{transform:rotate(180deg)}
+.desa .detail{overflow:hidden;max-height:0;transition:max-height .25s ease}
+.desa.open .detail{max-height:140px}
+.desa .detail dl{display:flex;gap:24px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.desa .detail dt{font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.desa .detail dd{margin:2px 0 0;font-size:1.15rem;font-weight:800;color:var(--sea);font-variant-numeric:tabular-nums}
+.desa-sumber{margin:16px 0 0;color:var(--muted);font-size:.85rem}
+
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;background:var(--surface);border-radius:18px;border:1.5px dashed var(--line)}
 .nagari{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center}
 .nagari .lbl{font-size:.85rem;font-weight:700;color:var(--muted);margin-right:2px}
@@ -713,7 +724,7 @@ footer nav a{border-radius:8px;transition:color .18s,transform .15s}
   <div class="sec-head reveal">
     <span class="sec-tag">04 · Wilayah Administratif</span>
     <h2>16 desa di Pariaman Timur</h2>
-    <p>Cari nama desa atau kode pos untuk menemukan wilayah yang Anda tuju. Daftar 16 desa berikut sesuai data BPS Kota Pariaman tahun 2025.</p>
+    <p>Cari nama desa atau kode pos, lalu klik nama desa untuk melihat jumlah penduduk dan dusunnya. Daftar 16 desa berikut sesuai data BPS Kota Pariaman tahun 2025.</p>
   </div>
   <div class="desa-tools reveal">
     <label class="search">
@@ -724,6 +735,7 @@ footer nav a{border-radius:8px;transition:color .18s,transform .15s}
     <span class="count" id="desaCount" aria-live="polite"></span>
   </div>
   <div class="desa-grid" id="desaGrid"></div>
+  <p class="desa-sumber">Jumlah penduduk per desa: Data Kependudukan Kota Pariaman Semester I Tahun 2026 (Disdukcapil). Jumlah dusun: BPS Kota Pariaman (total 51 dusun).</p>
   <div class="nagari">
     <span class="lbl">2 nagari adat:</span>
     <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11M9.5 21v-5h5v5"/></svg>Nagari IV Angkek Padusunan</span>
@@ -1364,23 +1376,28 @@ document.getElementById('quickRow').addEventListener('click',function(e){
 
 /* Desa */
 var DESA=[
- ['Kampung Gadang','25523'],['Talago Sarik','25523'],['Bato','25519'],['Batang Kabung','25519'],
- ['Sungai Sirah','25516'],['Bungo Tanjung','25535'],['Kampung Kandang','25536'],['Kaluat','25534'],
- ['Kajai','25534'],['Kampung Tangah','25535'],['Sungai Pasak','25516'],['Air Santok','25531'],
- ['Cubadak Mentawai','25516'],['Koto Marapak','25519'],['Pakasai','25524'],['Kampung Baru Padusunan','25524']
+ ['Kampung Gadang','25523',2019,4],['Talago Sarik','25523',1848,4],['Bato','25519',1161,3],['Batang Kabung','25519',1475,3],
+ ['Sungai Sirah','25516',506,2],['Bungo Tanjung','25535',1243,4],['Kampung Kandang','25536',1733,3],['Kaluat','25534',936,2],
+ ['Kajai','25534',932,2],['Kampung Tangah','25535',515,2],['Sungai Pasak','25516',1253,4],['Air Santok','25531',1783,4],
+ ['Cubadak Mentawai','25516',1305,3],['Koto Marapak','25519',1859,4],['Pakasai','25524',1404,3],['Kampung Baru Padusunan','25524',1569,4]
 ];
 var grid=document.getElementById('desaGrid'),count=document.getElementById('desaCount'),cari=document.getElementById('cariDesa');
 function renderDesa(q){
   q=(q||'').trim().toLowerCase();
-  var hasil=DESA.map(function(d,i){return{nama:d[0],pos:d[1],no:i+1}})
+  var hasil=DESA.map(function(d,i){return{nama:d[0],pos:d[1],penduduk:d[2],dusun:d[3],no:i+1}})
     .filter(function(d){return !q||d.nama.toLowerCase().indexOf(q)>-1||d.pos.indexOf(q)>-1});
   count.textContent=hasil.length+' dari 16 desa ditampilkan';
   grid.innerHTML=hasil.length?hasil.map(function(d){
     var pusat=d.nama==='Sungai Pasak'?' · <span class="pusat">Pusat kecamatan</span>':'';
-    return '<article class="desa"><div class="top"><span class="no">DESA '+String(d.no).padStart(2,'0')+'</span><span class="pos">'+d.pos+'</span></div><h3>'+d.nama+'</h3><p>Kecamatan Pariaman Timur'+pusat+'</p></article>';
+    return '<article class="desa"><div class="top"><span class="no">DESA '+String(d.no).padStart(2,'0')+'</span><span class="pos">'+d.pos+'</span></div><button class="toggle" type="button" aria-expanded="false" aria-label="Lihat jumlah penduduk dan dusun Desa '+d.nama+'"><h3>'+d.nama+'</h3><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><p>Kecamatan Pariaman Timur'+pusat+'</p><div class="detail"><dl><div><dt>Penduduk</dt><dd>'+d.penduduk.toLocaleString('id-ID')+' jiwa</dd></div><div><dt>Dusun</dt><dd>'+d.dusun+' dusun</dd></div></dl></div></article>';
   }).join(''):'<div class="empty">Tidak ada desa yang cocok. Coba kata kunci lain.</div>';
 }
 cari.addEventListener('input',function(){renderDesa(cari.value)});
+grid.addEventListener('click',function(e){
+  var btn=e.target.closest('.toggle'); if(!btn)return;
+  var card=btn.closest('.desa'),open=card.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open?'true':'false');
+});
 renderDesa('');
 
 /* Status jam pelayanan langsung (waktu Asia/Jakarta)
