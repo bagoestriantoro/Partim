@@ -245,6 +245,15 @@ footer .sosmed-link{margin-top:16px}
 .desa .detail dt{font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .desa .detail dd{margin:2px 0 0;font-size:1.15rem;font-weight:800;color:var(--sea);font-variant-numeric:tabular-nums}
 .desa-sumber{margin:16px 0 0;color:var(--muted);font-size:.85rem}
+.peta-frame{border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.peta-frame iframe{display:block;width:100%;height:460px;border:0}
+.peta-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.peta-tools button{font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.peta-tools button.aktif{background:var(--sea);border-color:var(--sea);color:#fff}
+.peta-tools a{font-weight:700;color:var(--sea);margin-left:auto}
+.peta-note{margin:14px 0 0;color:var(--muted);font-size:.9rem}
+@media(max-width:640px){.peta-frame iframe{height:340px}.peta-tools a{margin-left:0}}
+
 
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;background:var(--surface);border-radius:18px;border:1.5px dashed var(--line)}
 .nagari{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center}
@@ -589,6 +598,7 @@ footer nav a{border-radius:8px;transition:color .18s,transform .15s}
     <a href="#desa">Desa</a><a href="#inovasi">Inovasi</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a>
     <a href="#pengaduan">Pengaduan</a>
     <a href="#survei">Survei Kepuasan</a>
+        <a href="#peta">Peta</a>
     <a href="#kontak" class="cta-nav">Kontak</a>
   </nav>
 </div></header>
@@ -1037,10 +1047,28 @@ footer nav a{border-radius:8px;transition:color .18s,transform .15s}
   </div>
 </div></section>
 
+<!-- PETA -->
+<section id="peta"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="sec-tag">10 · Peta Wilayah</span>
+    <h2>Peta wilayah &amp; lokasi kantor</h2>
+    <p>Kecamatan Pariaman Timur menaungi 16 desa dalam 2 nagari adat. Kantor Camat berada di Jl. Siti Baheram, Desa Sungai Pasak.</p>
+  </div>
+  <div class="peta-tools reveal">
+    <button type="button" class="aktif" data-peta="wilayah">Peta Wilayah Kecamatan</button>
+    <button type="button" data-peta="kantor">Lokasi Kantor Camat</button>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-0.602572,100.152756" target="_blank" rel="noopener">Petunjuk arah ke kantor ↗</a>
+  </div>
+  <div class="peta-frame reveal">
+    <iframe id="petaFrame" title="Peta wilayah Kecamatan Pariaman Timur dan lokasi Kantor Camat" src="https://www.google.com/maps?q=Kecamatan+Pariaman+Timur,+Kota+Pariaman&amp;z=13&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </div>
+  <p class="peta-note">Geser dan perbesar peta untuk melihat desa-desa di Pariaman Timur. Titik Kantor Camat: Jl. Siti Baheram, Desa Sungai Pasak (kode pos 25516).</p>
+</div></section>
+
 <!-- KONTAK -->
 <section id="kontak"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="sec-tag">10 · Kontak</span>
+    <span class="sec-tag">11 · Kontak</span>
     <h2>Kunjungi kantor kecamatan</h2>
   </div>
   <div class="kontak-grid">
@@ -1100,7 +1128,7 @@ footer nav a{border-radius:8px;transition:color .18s,transform .15s}
       <a href="#beranda">Beranda</a><a href="#layanan">Layanan</a>
       <a href="#profil">Profil</a><a href="#desa">Desa</a>
       <a href="#inovasi">Inovasi</a><a href="#galeri">Galeri</a>
-      <a href="#berita">Berita</a><a href="#pengaduan">Pengaduan</a><a href="#survei">Survei Kepuasan</a>
+      <a href="#berita">Berita</a><a href="#pengaduan">Pengaduan</a><a href="#survei">Survei Kepuasan</a><a href="#peta">Peta Wilayah</a>
       <a href="#kontak">Kontak</a>
     </nav>
   </div>
@@ -1868,6 +1896,22 @@ var NOMOR_WA_PENGADUAN='6282383670796'; /* 0823-8367-0796 */
   });
 })();
 
+
+/* Peta wilayah & lokasi kantor */
+(function(){
+  var frame=document.getElementById('petaFrame'); if(!frame)return;
+  var sumber={
+    wilayah:'https://www.google.com/maps?q=Kecamatan+Pariaman+Timur,+Kota+Pariaman&z=13&output=embed',
+    kantor:'https://www.google.com/maps?q=-0.602572,100.152756&z=16&output=embed'
+  };
+  document.querySelectorAll('[data-peta]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-peta]').forEach(function(b){b.classList.remove('aktif')});
+      btn.classList.add('aktif');
+      frame.src=sumber[btn.getAttribute('data-peta')];
+    });
+  });
+})();
 </script>
 </body>
 </html>
