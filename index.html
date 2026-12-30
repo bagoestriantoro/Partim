@@ -1436,6 +1436,22 @@ grid.addEventListener('click',function(e){
   var card=btn.closest('.desa'),open=card.classList.toggle('open');
   btn.setAttribute('aria-expanded',open?'true':'false');
 });
+/* Peta wilayah & lokasi kantor */
+(function(){
+  var frame=document.getElementById('petaFrame'); if(!frame)return;
+  var sumber={
+    wilayah:'https://www.google.com/maps?q=Kecamatan+Pariaman+Timur,+Kota+Pariaman&z=13&output=embed',
+    kantor:'https://www.google.com/maps?q=-0.602572,100.152756&z=16&output=embed'
+  };
+  document.querySelectorAll('[data-peta]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-peta]').forEach(function(b){b.classList.remove('aktif')});
+      btn.classList.add('aktif');
+      frame.src=sumber[btn.getAttribute('data-peta')];
+    });
+  });
+})();
+
 renderDesa('');
 
 /* Status jam pelayanan langsung (waktu Asia/Jakarta)
@@ -1896,22 +1912,6 @@ var NOMOR_WA_PENGADUAN='6282383670796'; /* 0823-8367-0796 */
   });
 })();
 
-
-/* Peta wilayah & lokasi kantor */
-(function(){
-  var frame=document.getElementById('petaFrame'); if(!frame)return;
-  var sumber={
-    wilayah:'https://www.google.com/maps?q=Kecamatan+Pariaman+Timur,+Kota+Pariaman&z=13&output=embed',
-    kantor:'https://www.google.com/maps?q=-0.602572,100.152756&z=16&output=embed'
-  };
-  document.querySelectorAll('[data-peta]').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      document.querySelectorAll('[data-peta]').forEach(function(b){b.classList.remove('aktif')});
-      btn.classList.add('aktif');
-      frame.src=sumber[btn.getAttribute('data-peta')];
-    });
-  });
-})();
 </script>
 </body>
 </html>
